@@ -74,10 +74,13 @@ out vec4 fragColor;
 void main(){fragColor=texture(timerTex,vec2(uv.x,1.0-uv.y));}
 )GLSL";
 
-float clamp01(float v){return std::max(0.0f,std::min(1.0f,v));}
+// Use a plug-in-specific name. FFGLUtilities also declares ffglex::clamp01;
+// because this file imports the ffglex namespace, the generic name becomes
+// ambiguous on MSVC even though this helper lives in an anonymous namespace.
+float brClamp01(float v){return std::max(0.0f,std::min(1.0f,v));}
 
 Color hsvColor(float h,float s,float v,float a=1.0f){
-  h=h-std::floor(h);s=clamp01(s);v=clamp01(v);a=clamp01(a);
+  h=h-std::floor(h);s=brClamp01(s);v=brClamp01(v);a=brClamp01(a);
   float r=v,g=v,b=v;
   if(s>0.0001f){float x=h*6.0f;int i=int(std::floor(x));float f=x-i;float p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));
     switch(i%6){case 0:r=v;g=t;b=p;break;case 1:r=q;g=v;b=p;break;case 2:r=p;g=v;b=t;break;case 3:r=p;g=q;b=v;break;case 4:r=t;g=p;b=v;break;default:r=v;g=p;b=q;break;}}
@@ -175,7 +178,7 @@ void BRTimer::renderTexture(){
   if(values_[P_BOX_ENABLE]>.5f){GraphicsPath path;addRoundedRect(path,box,radius);SolidBrush b(hsvColor(values_[P_BOX_H],values_[P_BOX_S],values_[P_BOX_B],values_[P_BOX_A]));g.FillPath(&b,&path);if(values_[P_BOX_STROKE]>.5f){Pen p(hsvColor(values_[P_BOX_STROKE_H],values_[P_BOX_STROKE_S],values_[P_BOX_STROKE_B],values_[P_BOX_STROKE_A]),1+values_[P_BOX_STROKE_WIDTH]*20);p.SetLineJoin(LineJoinRound);g.DrawPath(&p,&path);}}
 
   double animTime=std::chrono::duration<double>(std::chrono::steady_clock::now()-animationStartedAt_).count();int anim=int(values_[P_ANIMATION]+.5f);float speed=.25f+values_[P_ANIMATION_SPEED]*3.75f,amount=values_[P_ANIMATION_AMOUNT];float phase=float(animTime*speed);float opacity=1,animScale=1,offsetX=0,offsetY=0;
-  if(anim==1)opacity=clamp01(phase);else if(anim==2)animScale=1+amount*.28f*std::exp(-phase*2.4f)*std::sin(phase*8);else if(anim==3)offsetX=(1-clamp01(phase))*viewportWidth_*amount*(phase<1?-1:0);else if(anim==4)offsetY=(1-clamp01(phase))*viewportHeight_*amount*(phase<1?1:0);else if(anim==5)animScale=1+amount*.08f*(.5f+.5f*std::sin(phase*6.28318f));else if(anim==6)opacity=(std::fmod(phase,1.0f)<.5f)?1.0f:.15f;
+  if(anim==1)opacity=brClamp01(phase);else if(anim==2)animScale=1+amount*.28f*std::exp(-phase*2.4f)*std::sin(phase*8);else if(anim==3)offsetX=(1-brClamp01(phase))*viewportWidth_*amount*(phase<1?-1:0);else if(anim==4)offsetY=(1-brClamp01(phase))*viewportHeight_*amount*(phase<1?1:0);else if(anim==5)animScale=1+amount*.08f*(.5f+.5f*std::sin(phase*6.28318f));else if(anim==6)opacity=(std::fmod(phase,1.0f)<.5f)?1.0f:.15f;
   int endBehavior=int(values_[P_END_BEHAVIOR]+.5f);if(ended_&&(endBehavior==1||endBehavior==3)){float hz=1+values_[P_BLINK_SPEED]*9;opacity*=std::fmod(float(animTime)*hz,1.0f)<.5f?1.0f:.08f;}
 
   int mode=int(values_[P_MODE]+.5f);std::wstring mainText;if(mode==3){std::time_t t=std::time(nullptr);std::tm tm{};localtime_s(&tm,&t);wchar_t buf[32]{};wcsftime(buf,32,values_[P_CLOCK_FORMAT]<.5f?L"%H:%M:%S":L"%I:%M:%S %p",&tm);mainText=buf;}else if(ended_&&(endBehavior==2||endBehavior==3))mainText=utf8ToWide(endText_);else mainText=formatTime(displaySeconds_);
@@ -192,7 +195,7 @@ void BRTimer::renderTexture(){
   if(layout==1||layout==3||layout==4){RectF r(cx-boxW*.48f,box.Y+boxH*.06f,boxW*.96f,fontPx*.3f);g.DrawString(utf8ToWide(topText_).c_str(),-1,&labelFont,r,&labelFormat,&labelBrush);}if(layout==2||layout==3){RectF r(cx-boxW*.48f,box.GetBottom()-fontPx*.36f,boxW*.96f,fontPx*.3f);g.DrawString(utf8ToWide(bottomText_).c_str(),-1,&labelFont,r,&labelFormat,&labelBrush);}
   if(layout==4||mode==2){int current=1+int(std::round(values_[P_CURRENT_SLIDE]*99)),total=1+int(std::round(values_[P_TOTAL_SLIDES]*99));current=std::min(current,total);std::wstring slide=std::to_wstring(current)+L"/"+std::to_wstring(total);RectF sr(cx-boxW*.48f,box.Y+boxH*.04f,boxW*.96f,fontPx*.25f);g.DrawString(slide.c_str(),-1,&labelFont,sr,&labelFormat,&labelBrush);}
   if(values_[P_SHOW_CLOCK]>.5f){std::time_t t=std::time(nullptr);std::tm tm{};localtime_s(&tm,&t);wchar_t buf[32]{};wcsftime(buf,32,values_[P_CLOCK_FORMAT]<.5f?L"%H:%M:%S":L"%I:%M:%S %p",&tm);StringFormat left;left.SetAlignment(StringAlignmentNear);left.SetLineAlignment(StringAlignmentCenter);RectF r(box.X+boxW*.04f,box.Y+boxH*.04f,boxW*.4f,fontPx*.25f);g.DrawString(buf,-1,&labelFont,r,&left,&labelBrush);}
-  if(values_[P_SHOW_PROGRESS]>.5f&&(mode==0||mode==2)){float ratio=configuredSeconds_>0?clamp01(float(std::max(0.0,displaySeconds_)/configuredSeconds_)):0;float ph=8+values_[P_PROGRESS_HEIGHT]*42;RectF base(box.X+boxW*.06f,box.GetBottom()-ph-boxH*.06f,boxW*.88f,ph);GraphicsPath bp;addRoundedRect(bp,base,values_[P_PROGRESS_RADIUS]*ph*.5f);SolidBrush bb(hsvColor(values_[P_PROGRESS_BG_H],values_[P_PROGRESS_BG_S],values_[P_PROGRESS_BG_B],.85f));g.FillPath(&bb,&bp);RectF fill=base;fill.Width*=ratio;Color pc=isCritical?hsvColor(values_[P_CRITICAL_H],values_[P_CRITICAL_S],values_[P_CRITICAL_B]):isWarning?hsvColor(values_[P_WARNING_H],values_[P_WARNING_S],values_[P_WARNING_B]):hsvColor(values_[P_PROGRESS_H],values_[P_PROGRESS_S],values_[P_PROGRESS_B]);if(fill.Width>1){GraphicsPath fp;addRoundedRect(fp,fill,values_[P_PROGRESS_RADIUS]*ph*.5f);SolidBrush fb(pc);g.FillPath(&fb,&fp);}}
+  if(values_[P_SHOW_PROGRESS]>.5f&&(mode==0||mode==2)){float ratio=configuredSeconds_>0?brClamp01(float(std::max(0.0,displaySeconds_)/configuredSeconds_)):0;float ph=8+values_[P_PROGRESS_HEIGHT]*42;RectF base(box.X+boxW*.06f,box.GetBottom()-ph-boxH*.06f,boxW*.88f,ph);GraphicsPath bp;addRoundedRect(bp,base,values_[P_PROGRESS_RADIUS]*ph*.5f);SolidBrush bb(hsvColor(values_[P_PROGRESS_BG_H],values_[P_PROGRESS_BG_S],values_[P_PROGRESS_BG_B],.85f));g.FillPath(&bb,&bp);RectF fill=base;fill.Width*=ratio;Color pc=isCritical?hsvColor(values_[P_CRITICAL_H],values_[P_CRITICAL_S],values_[P_CRITICAL_B]):isWarning?hsvColor(values_[P_WARNING_H],values_[P_WARNING_S],values_[P_WARNING_B]):hsvColor(values_[P_PROGRESS_H],values_[P_PROGRESS_S],values_[P_PROGRESS_B]);if(fill.Width>1){GraphicsPath fp;addRoundedRect(fp,fill,values_[P_PROGRESS_RADIUS]*ph*.5f);SolidBrush fb(pc);g.FillPath(&fb,&fp);}}
 
   }
   Rect rect(0,0,viewportWidth_,viewportHeight_);BitmapData data{};if(bitmap.LockBits(&rect,ImageLockModeRead,PixelFormat32bppARGB,&data)!=Ok)return;
