@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(BRTimer VERSION 0.1.1 LANGUAGES CXX)
+project(BRTimer VERSION 0.2.0 LANGUAGES CXX RC)
 
 if(NOT WIN32)
   message(FATAL_ERROR "BR TIMER currently supports Windows only")
@@ -22,6 +22,8 @@ FetchContent_MakeAvailable(ffgl)
 add_library(BRTimer SHARED
   src/BRTimer.cpp
   src/BRTimer.h
+  src/BRTimer.rc
+  src/resource.h
   FFGLPlugin.def
 )
 

@@ -1,4 +1,4 @@
-# BR TIMER — V0.1.1 Beta
+# BR TIMER — V0.2.0 Beta
 
 Source FFGL transparan untuk Countdown, Stopwatch, Real Clock, dan
 Presentation/Matador Timer di Resolume Arena/Avenue Windows.
@@ -8,16 +8,21 @@ Presentation/Matador Timer di Resolume Arena/Avenue Windows.
 ## Fitur utama
 
 - Countdown dan Stopwatch.
-- Slider langsung di Resolume untuk Jam, Menit, dan Detik.
+- Slider angka langsung di Resolume: Jam 0–99, Menit 0–60, dan Detik 0–60.
 - Tombol Apply Time, Start, Pause, Resume, Stop, Reset, dan Restart.
 - Keep Running When Hidden agar timer tetap mengikuti waktu komputer saat source tidak dirender.
 - Format HH:MM:SS, MM:SS, SS, MM.SS, millisecond, dan Days/Hours/Minutes/Seconds.
 - End behavior: Hold 00:00, Blink 00:00, End Text, Blink End Text, Hide, atau Overtime.
 - Warna normal, warning, critical, dan end.
 - Layout Timer Only, Text Above, Text Below, Above+Below, dan Presentation/Matador.
-- Current Slide, Total Slides, Previous, Next, dan Reset Slide secara manual.
+- Current Slide dan Total Slides bernilai nyata 1–100, dilengkapi Previous, Next, dan Reset Slide.
 - Jam aktual dan progress bar terintegrasi durasi.
 - Font Solid, Gradient 2 warna, dan Gradient 3 warna.
+- Font DS-Digital Regular/Bold/Italic/Bold Italic tertanam di DLL; tidak perlu instalasi font.
+- Warna Top Text dan Bottom Text dapat diatur terpisah.
+- Ukuran End Text dapat diatur agar tulisan panjang tidak terpotong.
+- Animasi dapat dimainkan ulang setiap angka detik berubah.
+- Opsi mempertahankan gradient utama saat memasuki 30 dan 10 detik terakhir.
 - Stroke serta glow untuk penggunaan tanpa box.
 - Timer Box dengan opacity, rounded corner, dan stroke.
 - Background transparan, solid, atau gradient 2 warna.
@@ -31,12 +36,15 @@ Presentation/Matador Timer di Resolume Arena/Avenue Windows.
 3. Pastikan folder `.github/workflows` ikut ter-upload.
 4. Buka tab **Actions** dan pilih **Build BR TIMER**.
 5. Klik **Run workflow**.
-6. Setelah selesai, unduh artifact `BR-TIMER-Windows-v0.1.1-beta`.
+6. Setelah selesai, unduh artifact `BR-TIMER-Windows-v0.2.0-beta`.
 
-### Perbaikan v0.1.1
+### Perubahan v0.2.0
 
-- Memperbaiki error MSVC `C2668: clamp01 ambiguous call` akibat bentrok nama
-  helper internal dengan fungsi bawaan FFGL SDK.
+- Fader waktu dan slide menggunakan rentang integer nyata, bukan 0–1.
+- Progress bar default mati dan hanya dirender pada mode Presentation/Matador.
+- Menambahkan End Text Size, warna Top/Bottom Text, DS-Digital embedded, Box Opacity,
+  animasi per detik, serta opsi mempertahankan gradient pada warning/critical.
+- Pengelompokan parameter disusun ulang agar lebih mudah digunakan saat live.
 
 Artifact berisi `BR TIMER.dll` dan README, tanpa memerlukan Visual Studio pada
 komputer pengguna.

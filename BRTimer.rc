@@ -1,0 +1,6 @@
+#include "resource.h"
+
+IDR_FONT_DIGI  RCDATA "../fonts/DS-DIGI.TTF"
+IDR_FONT_DIGIB RCDATA "../fonts/DS-DIGIB.TTF"
+IDR_FONT_DIGII RCDATA "../fonts/DS-DIGII.TTF"
+IDR_FONT_DIGIT RCDATA "../fonts/DS-DIGIT.TTF"
