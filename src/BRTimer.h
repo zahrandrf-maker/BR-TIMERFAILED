@@ -2,8 +2,11 @@
 
 #include <FFGLSDK.h>
 #include <chrono>
+#include <memory>
 #include <string>
 #include <vector>
+
+namespace Gdiplus { class PrivateFontCollection; }
 
 class BRTimer final : public CFFGLPlugin {
 public:
@@ -20,6 +23,8 @@ public:
 
 private:
   void addOption(unsigned int parameter, unsigned int element, const char* name, float value);
+  void addIntegerParameter(unsigned int parameter, const char* name, float minimum, float maximum);
+  bool loadEmbeddedFont(unsigned int resourceId);
   void applyTime();
   void startTimer(bool restart);
   void pauseTimer();
@@ -41,6 +46,7 @@ private:
   unsigned int viewportHeight_ = 1080;
   unsigned int timerTexture_ = 0;
   unsigned long long gdiplusToken_ = 0;
+  std::unique_ptr<Gdiplus::PrivateFontCollection> digitalFonts_;
   bool textureDirty_ = true;
   bool running_ = false;
   bool paused_ = false;
@@ -53,6 +59,7 @@ private:
   long long lastRenderedTick_ = -1;
   long long lastFrameBucket_ = -1;
   long long lastClockSecond_ = -1;
+  long long lastAnimationSecond_ = -1;
   std::chrono::steady_clock::time_point lastTick_;
   std::chrono::steady_clock::time_point startedAt_;
   std::chrono::steady_clock::time_point animationStartedAt_;

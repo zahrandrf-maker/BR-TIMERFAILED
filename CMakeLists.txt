@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(BRTimer VERSION 0.2.0 LANGUAGES CXX RC)
+project(BRTimer VERSION 0.2.1 LANGUAGES CXX RC)
 
 if(NOT WIN32)
   message(FATAL_ERROR "BR TIMER currently supports Windows only")
@@ -19,11 +19,31 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(ffgl)
 
+# Generate the Windows resource script during Configure. This avoids relying
+# on a separately uploaded .rc file, which GitHub's web uploader can omit.
+set(BR_TIMER_FONT_FILES
+  "${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGI.TTF"
+  "${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGIB.TTF"
+  "${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGII.TTF"
+  "${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGIT.TTF"
+)
+foreach(BR_TIMER_FONT IN LISTS BR_TIMER_FONT_FILES)
+  if(NOT EXISTS "${BR_TIMER_FONT}")
+    message(FATAL_ERROR "Required embedded font is missing: ${BR_TIMER_FONT}")
+  endif()
+endforeach()
+set(BR_TIMER_GENERATED_RC "${CMAKE_CURRENT_BINARY_DIR}/BRTimerFonts.rc")
+file(WRITE "${BR_TIMER_GENERATED_RC}"
+  "201 RCDATA \"${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGI.TTF\"\n"
+  "202 RCDATA \"${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGIB.TTF\"\n"
+  "203 RCDATA \"${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGII.TTF\"\n"
+  "204 RCDATA \"${CMAKE_CURRENT_SOURCE_DIR}/fonts/DS-DIGIT.TTF\"\n"
+)
+
 add_library(BRTimer SHARED
   src/BRTimer.cpp
   src/BRTimer.h
-  src/BRTimer.rc
-  src/resource.h
+  "${BR_TIMER_GENERATED_RC}"
   FFGLPlugin.def
 )
 

@@ -1,4 +1,4 @@
-# BR TIMER — V0.2.0 Beta
+# BR TIMER — V0.2.1 Beta
 
 Source FFGL transparan untuk Countdown, Stopwatch, Real Clock, dan
 Presentation/Matador Timer di Resolume Arena/Avenue Windows.
@@ -36,7 +36,7 @@ Presentation/Matador Timer di Resolume Arena/Avenue Windows.
 3. Pastikan folder `.github/workflows` ikut ter-upload.
 4. Buka tab **Actions** dan pilih **Build BR TIMER**.
 5. Klik **Run workflow**.
-6. Setelah selesai, unduh artifact `BR-TIMER-Windows-v0.2.0-beta`.
+6. Setelah selesai, unduh artifact `BR-TIMER-Windows-v0.2.1-beta`.
 
 ### Perubahan v0.2.0
 
@@ -45,6 +45,12 @@ Presentation/Matador Timer di Resolume Arena/Avenue Windows.
 - Menambahkan End Text Size, warna Top/Bottom Text, DS-Digital embedded, Box Opacity,
   animasi per detik, serta opsi mempertahankan gradient pada warning/critical.
 - Pengelompokan parameter disusun ulang agar lebih mudah digunakan saat live.
+
+### Perbaikan v0.2.1
+
+- Memperbaiki Configure error `Cannot find source file: src/BRTimer.rc`.
+- Resource font sekarang dibuat otomatis oleh CMake saat Configure, sehingga
+  tidak bergantung pada file `.rc` terpisah di repository.
 
 Artifact berisi `BR TIMER.dll` dan README, tanpa memerlukan Visual Studio pada
 komputer pengguna.
